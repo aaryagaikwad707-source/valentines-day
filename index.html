@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Will you be my Valentine?</title>
+  <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@500;600&family=Quicksand:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      min-height: 100vh;
+      overflow: hidden;
+      font-family: 'Quicksand', sans-serif;
+      background: #FFB6C1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    .card {
+      background: #fff;
+      border-radius: 20px;
+      padding: 48px 56px;
+      text-align: center;
+      box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
+      position: relative;
+      z-index: 1;
+      max-width: 500px;
+      width: 90%;
+    }
+
+    .puppy-emoji {
+      font-size: 60px;
+      margin-bottom: 20px;
+      display: block;
+    }
+
+    h1 {
+      font-family: 'Dancing Script', cursive;
+      font-size: clamp(1.8rem, 5vw, 2.6rem);
+      color: #ad1457;
+      margin-bottom: 40px;
+      line-height: 1.4;
+      font-weight: 500;
+    }
+
+    .buttons {
+      display: flex;
+      gap: 24px;
+      justify-content: center;
+      align-items: center;
+      margin-top: 32px;
+      position: relative;
+      width: 100%;
+      min-height: 80px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    .btn {
+      font-family: 'Quicksand', sans-serif;
+      font-weight: 500;
+      border: none;
+      border-radius: 50px;
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .btn-yes {
+      background: #FF69B4;
+      color: #fff;
+      padding: 16px 40px;
+      font-size: 1.2rem;
+      box-shadow: 0 2px 10px rgba(255, 105, 180, 0.3);
+      position: relative;
+      z-index: 1;
+    }
+
+    .btn-yes:hover {
+      transform: scale(1.05);
+      box-shadow: 0 4px 14px rgba(255, 105, 180, 0.4);
+    }
+
+    .btn-no {
+      background: #FFB6C1;
+      color: #fff;
+      padding: 12px 32px;
+      font-size: 1rem;
+      box-shadow: 0 2px 10px rgba(255, 182, 193, 0.3);
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    .success h1 {
+      font-size: clamp(1.5rem, 4vw, 2.2rem);
+      color: #ad1457;
+    }
+
+    .success .buttons {
+      display: none;
+    }
+
+    .success-hearts {
+      font-size: 40px;
+      margin-top: 20px;
+      color: #e91e63;
+      opacity: 0.9;
+      animation: pulse 2s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); opacity: 0.9; }
+      50% { transform: scale(1.05); opacity: 1; }
+    }
+  </style>
+</head>
+<body>
+  <div class="card" id="card">
+    <span class="puppy-emoji">🐶</span>
+    <h1>Rashmita will you be my valentine</h1>
+    <div class="buttons">
+      <button class="btn btn-yes" id="btnYes">Yes!</button>
+      <button class="btn btn-no" id="btnNo">No</button>
+    </div>
+  </div>
+
+  <script>
+    const btnNo = document.getElementById('btnNo');
+    const btnYes = document.getElementById('btnYes');
+    const card = document.getElementById('card');
+    const buttonsContainer = document.querySelector('.buttons');
+
+    const DETECT_RADIUS = 120;
+    const FLOAT_STRENGTH = 0.15;
+    const ESCAPE_DISTANCE = 150;
+
+    let targetX = 0;
+    let targetY = 0;
+    let currentX = 0;
+    let currentY = 0;
+    let rafId = null;
+
+    function lerp(a, b, t) {
+      return a + (b - a) * t;
+    }
+
+    function updatePosition() {
+      currentX = lerp(currentX, targetX, FLOAT_STRENGTH);
+      currentY = lerp(currentY, targetY, FLOAT_STRENGTH);
+      btnNo.style.left = `calc(50% + ${currentX}px)`;
+      btnNo.style.top = `calc(50% + ${currentY}px)`;
+      btnNo.style.transform = 'translate(-50%, -50%)';
+      rafId = requestAnimationFrame(updatePosition);
+    }
+
+    function getEscapePosition(mouseX, mouseY, btnX, btnY) {
+      const dx = btnX - mouseX;
+      const dy = btnY - mouseY;
+      const distance = Math.hypot(dx, dy);
+      
+      if (distance < DETECT_RADIUS) {
+        const angle = Math.atan2(dy, dx);
+        const escapeDist = ESCAPE_DISTANCE * (1 - distance / DETECT_RADIUS);
+        const newX = btnX + Math.cos(angle) * escapeDist;
+        const newY = btnY + Math.sin(angle) * escapeDist;
+        
+        const containerRect = buttonsContainer.getBoundingClientRect();
+        const btnRect = btnNo.getBoundingClientRect();
+        const btnWidth = btnRect.width;
+        const btnHeight = btnRect.height;
+        
+        const maxX = (containerRect.width - btnWidth) / 2;
+        const maxY = (containerRect.height - btnHeight) / 2;
+        
+        const relativeX = newX - containerRect.left - containerRect.width / 2;
+        const relativeY = newY - containerRect.top - containerRect.height / 2;
+        
+        return {
+          x: Math.max(-maxX, Math.min(maxX, relativeX)),
+          y: Math.max(-maxY, Math.min(maxY, relativeY))
+        };
+      }
+      return null;
+    }
+
+    document.addEventListener('mousemove', (e) => {
+      const btnRect = btnNo.getBoundingClientRect();
+      const btnCenterX = btnRect.left + btnRect.width / 2;
+      const btnCenterY = btnRect.top + btnRect.height / 2;
+      const mouseX = e.clientX;
+      const mouseY = e.clientY;
+
+      const escapePos = getEscapePosition(mouseX, mouseY, btnCenterX, btnCenterY);
+      
+      if (escapePos) {
+        targetX = escapePos.x;
+        targetY = escapePos.y;
+      } else {
+        targetX = lerp(targetX, 0, 0.08);
+        targetY = lerp(targetY, 0, 0.08);
+      }
+
+      if (!rafId) rafId = requestAnimationFrame(updatePosition);
+    });
+
+    updatePosition();
+
+    btnYes.addEventListener('click', () => {
+      if (rafId) cancelAnimationFrame(rafId);
+      card.classList.add('success');
+      card.innerHTML = `
+        <span class="puppy-emoji">🐶</span>
+        <h1>Yay! Happy Valentine's Day, Rashmita!</h1>
+        <div class="success-hearts">&#9829; &#9829; &#9829; &#9829; &#9829;</div>
+      `;
+    });
+  </script>
+</body>
+</html>
